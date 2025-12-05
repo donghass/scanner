@@ -15,7 +15,7 @@ class SQLiScanner:
     """
     SQL Injection 전용 스캐너
     - SQL Injection 취약점만 탐지
-    - Boolean-based, Error-based 탐지 지원
+    - Boolean-based, Error-based, Time-based, UNION-based 탐지 지원
     - 독립적으로 실행 가능
     """
 
@@ -146,6 +146,115 @@ class SQLiScanner:
                         self.vulnerable_params.add((url, param))
                         print(f"[!] SQLi 취약점 발견 (Error-based): {param} = {payload[:30]}...")
                         break
+            
+            # Time-based SQL Injection 테스트
+            if (url, param) not in self.vulnerable_params:
+                time_payloads = sqli_payloads_obj.time_based
+                # 정상 응답 시간 측정 (베이스라인)
+                normal_response = self.http_client.get_with_payload(url, param, "")
+                normal_time = normal_response.get("time", 0) if normal_response else 0
+                
+                # Time-based 테스트를 위해 timeout 임시 증가
+                original_timeout = self.http_client.timeout
+                self.http_client.timeout = 10  # SLEEP(5)를 위해 10초로 증가
+                
+                try:
+                    for time_payload in time_payloads:
+                        start_time = time.time()
+                        time_response = self.http_client.get_with_payload(url, param, time_payload)
+                        elapsed_time = time.time() - start_time
+                        
+                        if time_response:
+                            # 정상 응답 시간보다 3초 이상 지연되면 Time-based SQL Injection으로 판단
+                            # (네트워크 지연 고려)
+                            threshold = max(3.0, normal_time + 3.0)
+                            if elapsed_time >= threshold:
+                                result = self.sqli_detector.detect_time_based(
+                                    start_time, time.time(), threshold, time_payload, url
+                                )
+                                if result:
+                                    causes = [f"Time-based SQL Injection: {elapsed_time:.2f}초 지연 발생 (정상: {normal_time:.2f}초)"]
+                                    vuln = {
+                                        "type": "SQL Injection",
+                                        "endpoint": url,
+                                        "param": param,
+                                        "payload": time_payload,
+                                        "severity": "CRITICAL",
+                                        "causes": causes,
+                                        "response_context": f"응답 시간: {elapsed_time:.2f}초 (정상: {normal_time:.2f}초)"
+                                    }
+                                    self.vulnerabilities.append(vuln)
+                                    self.vulnerable_params.add((url, param))
+                                    print(f"[!] SQLi 취약점 발견 (Time-based): {param} = {time_payload[:30]}...")
+                                    print(f"    응답 지연: {elapsed_time:.2f}초 (정상: {normal_time:.2f}초)")
+                                    break
+                finally:
+                    # timeout 원래대로 복구
+                    self.http_client.timeout = original_timeout
+            
+            # UNION-based SQL Injection 테스트
+            if (url, param) not in self.vulnerable_params:
+                union_payloads = sqli_payloads_obj.union_based
+                normal_response = self.http_client.get_with_payload(url, param, "")
+                
+                for union_payload in union_payloads:
+                    union_response = self.http_client.get_with_payload(url, param, union_payload)
+                    
+                    if normal_response and union_response:
+                        normal_body = normal_response.get("body", "")
+                        union_body = union_response.get("body", "")
+                        
+                        normal_len = len(normal_body)
+                        union_len = len(union_body)
+                        
+                        is_union_vulnerable = False
+                        causes = []
+                        
+                        # 1. 응답 길이 비교 (UNION으로 추가 데이터 반환)
+                        if union_len > normal_len * 1.3:  # 30% 이상 증가
+                            is_union_vulnerable = True
+                            causes.append(f"UNION-based: 응답 길이 증가 ({normal_len} → {union_len} bytes)")
+                        
+                        # 2. UNION SELECT의 숫자들이 응답에 나타나는지 확인
+                        union_numbers = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14']
+                        found_numbers = []
+                        for num in union_numbers:
+                            # 숫자가 응답에 있고, 정상 응답에는 없거나 더 적게 나타남
+                            normal_count = normal_body.count(num)
+                            union_count = union_body.count(num)
+                            if union_count > normal_count + 2:  # 2개 이상 더 많이 나타남
+                                found_numbers.append(num)
+                        
+                        if found_numbers:
+                            is_union_vulnerable = True
+                            causes.append(f"UNION SELECT 숫자 반영: {', '.join(found_numbers[:5])}")
+                        
+                        # 3. 응답 내용이 크게 다름 (HTML 구조 변경 등)
+                        if union_body != normal_body and union_len > normal_len * 1.2:
+                            # 단순 길이 차이가 아니라면 UNION 가능성
+                            if not is_union_vulnerable:
+                                # 응답에 특정 패턴이 있는지 확인
+                                if any(keyword in union_body.lower() for keyword in ['union', 'select', 'null']):
+                                    is_union_vulnerable = True
+                                    causes.append("UNION 쿼리로 인한 응답 내용 변경")
+                        
+                        if is_union_vulnerable:
+                            causes.append("UNION SELECT 쿼리 조작 가능")
+                            vuln = {
+                                "type": "SQL Injection",
+                                "endpoint": url,
+                                "param": param,
+                                "payload": union_payload,
+                                "severity": "CRITICAL",
+                                "causes": causes,
+                                "response_context": f"Normal: {normal_len} bytes, UNION: {union_len} bytes"
+                            }
+                            self.vulnerabilities.append(vuln)
+                            self.vulnerable_params.add((url, param))
+                            print(f"[!] SQLi 취약점 발견 (UNION-based): {param} = {union_payload[:30]}...")
+                            if found_numbers:
+                                print(f"    발견된 숫자: {', '.join(found_numbers[:5])}")
+                            break
 
     def scan(self, endpoints):
         """엔드포인트 리스트 SQL Injection 스캔"""

