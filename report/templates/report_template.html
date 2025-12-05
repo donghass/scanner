@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Security Scan Report</title>
+
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        h1 { color: #333; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 10px; }
+        th { background: #f0f0f0; }
+        .high { color: red; font-weight: bold; }
+        .critical { color: darkred; font-weight: bold; }
+    </style>
+</head>
+
+<body>
+<h1>Web Vulnerability Scan Report</h1>
+
+<table>
+    <tr>
+        <th>Type</th>
+        <th>Endpoint</th>
+        <th>Parameter</th>
+        <th>Payload</th>
+        <th>Severity</th>
+    </tr>
+
+    {% for v in vulnerabilities %}
+    <tr>
+        <td>{{ v.type }}</td>
+        <td>{{ v.endpoint }}</td>
+        <td>{{ v.param }}</td>
+        <td>{{ v.payload }}</td>
+        <td class="{{ v.severity|lower }}">{{ v.severity }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+</body>
+</html>
