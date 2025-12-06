@@ -1,0 +1,15 @@
+[
+    {
+        "type": "XSS",
+        "endpoint": "http://192.168.100.85:8080/api/board/preview",
+        "param": "content",
+        "payload": "<script>alert('XSS')</script>",
+        "severity": "CRITICAL",
+        "causes": [
+            "실제 스크립트 실행 가능 (실제 공격 가능)",
+            "JSON 응답의 preview 필드에 반영됨"
+        ],
+        "response_context": "{   \"preview\": \"<script>alert('XSS')</script>\",   \"success\": true } ",
+        "executable": true
+    }
+]

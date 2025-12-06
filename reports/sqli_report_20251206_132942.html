@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Security Scan Report</title>
+
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        h1 { color: #333; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 10px; }
+        th { background: #f0f0f0; }
+        .high { color: red; font-weight: bold; }
+        .critical { color: darkred; font-weight: bold; }
+    </style>
+</head>
+
+<body>
+<h1>Web Vulnerability Scan Report</h1>
+
+<table>
+    <tr>
+        <th>Type</th>
+        <th>Endpoint</th>
+        <th>Parameter</th>
+        <th>Payload</th>
+        <th>Severity</th>
+    </tr>
+
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:8080/api/students/search</td>
+        <td>name</td>
+        <td>' OR 1=1 / ' OR 1=2</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:8080/api/students/search</td>
+        <td>name</td>
+        <td>'</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:8080/api/board</td>
+        <td>search</td>
+        <td>' AND 1=1# / ' AND 1=2#</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:8080/api/board</td>
+        <td>search</td>
+        <td>'</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:8080/api/board/logs</td>
+        <td>file</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:8080/api/board/include</td>
+        <td>file</td>
+        <td>" AND '1'='1 / " AND '1'='2</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:8080/api/schedule</td>
+        <td>schedule_date</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:8080/api/progress</td>
+        <td>past_schedules</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:8080/api/attendance/students-by-date</td>
+        <td>schedule_date</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+</table>
+
+</body>
+</html>

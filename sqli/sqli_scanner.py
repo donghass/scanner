@@ -65,7 +65,17 @@ class SQLiScanner:
                         true_count = 0
                         false_count = 0
                         
-                        for key in ['students', 'data', 'results', 'items', 'users', 'products']:
+                        # 더 많은 JSON 키워드 추가
+                        json_keys = [
+                            'students', 'student', 'data', 'results', 'items', 'users', 'products',
+                            'list', 'array', 'records', 'rows', 'entries', 'content', 'response',
+                            'result', 'output', 'collection', 'dataset', 'entities', 'objects',
+                            'members', 'accounts', 'customers', 'orders', 'posts', 'articles',
+                            'comments', 'messages', 'notifications', 'files', 'documents',
+                            'categories', 'tags', 'schedules', 'events', 'tasks', 'projects'
+                        ]
+                        
+                        for key in json_keys:
                             if isinstance(normal_data.get(key), list):
                                 normal_count = len(normal_data.get(key))
                             if isinstance(true_data.get(key), list):
@@ -229,14 +239,59 @@ class SQLiScanner:
                             is_union_vulnerable = True
                             causes.append(f"UNION SELECT 숫자 반영: {', '.join(found_numbers[:5])}")
                         
-                        # 3. 응답 내용이 크게 다름 (HTML 구조 변경 등)
-                        if union_body != normal_body and union_len > normal_len * 1.2:
-                            # 단순 길이 차이가 아니라면 UNION 가능성
+                        # 3. JSON 응답에서 데이터 개수 증가 확인 (동적 키 탐지)
+                        try:
+                            normal_data = json.loads(normal_body) if normal_body else {}
+                            union_data = json.loads(union_body) if union_body else {}
+                            
+                            # JSON이 배열인 경우 직접 확인
+                            if isinstance(normal_data, list) and isinstance(union_data, list):
+                                if len(union_data) > len(normal_data):
+                                    is_union_vulnerable = True
+                                    causes.append(f"UNION으로 인한 배열 길이 증가 ({len(normal_data)} → {len(union_data)})")
+                            elif isinstance(normal_data, dict) and isinstance(union_data, dict):
+                                # 모든 키를 동적으로 확인
+                                for key in union_data.keys():
+                                    if isinstance(union_data.get(key), list):
+                                        normal_list = normal_data.get(key, [])
+                                        union_list = union_data.get(key, [])
+                                        if isinstance(normal_list, list) and len(union_list) > len(normal_list):
+                                            is_union_vulnerable = True
+                                            causes.append(f"UNION으로 인한 '{key}' 배열 길이 증가 ({len(normal_list)} → {len(union_list)})")
+                                            break
+                        except (json.JSONDecodeError, AttributeError, KeyError):
+                            pass
+                        
+                        # 4. 응답 내용이 크게 다름 (HTML 구조 변경 등)
+                        if union_body != normal_body:
                             if not is_union_vulnerable:
-                                # 응답에 특정 패턴이 있는지 확인
-                                if any(keyword in union_body.lower() for keyword in ['union', 'select', 'null']):
+                                # 응답에 특정 패턴이 있는지 확인 (더 많은 키워드)
+                                union_keywords = [
+                                    'union', 'select', 'null', 'student', 'students', 'name', 'id',
+                                    'username', 'password', 'email', 'user', 'admin', 'account',
+                                    'data', 'result', 'results', 'item', 'items', 'list', 'array',
+                                    'record', 'records', 'row', 'rows', 'entry', 'entries',
+                                    'content', 'response', 'output', 'collection', 'dataset'
+                                ]
+                                if any(keyword in union_body.lower() for keyword in union_keywords):
                                     is_union_vulnerable = True
                                     causes.append("UNION 쿼리로 인한 응답 내용 변경")
+                                
+                                # 키워드 빈도 비교 (더 많은 키워드)
+                                keywords = [
+                                    'student', 'students', 'name', 'id', 'username', 'password',
+                                    'email', 'user', 'admin', 'account', 'data', 'result', 'results',
+                                    'item', 'items', 'list', 'array', 'record', 'records', 'row',
+                                    'rows', 'entry', 'entries', 'content', 'response', 'output',
+                                    'collection', 'dataset', 'entity', 'entities', 'object', 'objects'
+                                ]
+                                for keyword in keywords:
+                                    normal_count = normal_body.lower().count(keyword)
+                                    union_count = union_body.lower().count(keyword)
+                                    if union_count > normal_count:
+                                        is_union_vulnerable = True
+                                        causes.append(f"'{keyword}' 키워드 빈도 증가 ({normal_count} → {union_count})")
+                                        break
                         
                         if is_union_vulnerable:
                             causes.append("UNION SELECT 쿼리 조작 가능")

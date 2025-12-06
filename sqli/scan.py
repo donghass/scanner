@@ -80,14 +80,47 @@ def discover_endpoints(target_url, max_endpoints=20):
     prev_endpoints = load_previous_endpoints(target_url)
     endpoints.extend(prev_endpoints)
     
-    # 2. 기본 SQL Injection 취약 엔드포인트
+    # 2. 기본 SQL Injection 취약 엔드포인트 (seProject 기반)
     default_endpoints = [
-        {"url": target_url + "/api/students/search", "params": ["q", "search"], "method": "GET"},
-        {"url": target_url + "/api/students", "params": ["id", "search", "name"], "method": "GET"},
-        {"url": target_url + "/api/users", "params": ["id", "username", "email"], "method": "GET"},
-        {"url": target_url + "/api/products", "params": ["id", "name", "category", "search"], "method": "GET"},
-        {"url": target_url + "/search", "params": ["q", "query", "keyword"], "method": "GET"},
-        {"url": target_url + "/api/search", "params": ["q", "query"], "method": "GET"},
+        # Student 엔드포인트
+        {"url": target_url + "/api/students/search", "params": ["name"], "method": "GET"},  # SQL Injection 취약점 확인됨
+        {"url": target_url + "/api/students", "params": ["id", "name", "phone", "email", "subject"], "method": "GET"},
+        
+        # Board 엔드포인트
+        {"url": target_url + "/api/board", "params": ["search", "page", "per_page"], "method": "GET"},
+        {"url": target_url + "/api/board/logs", "params": ["file"], "method": "GET"},  # File Inclusion 취약점
+        {"url": target_url + "/api/board/include", "params": ["file"], "method": "GET"},  # LFI 취약점
+        {"url": target_url + "/api/board/attachments", "params": ["path"], "method": "GET"},  # File Inclusion 취약점
+        {"url": target_url + "/api/board/preview", "params": ["content"], "method": "POST"},  # XSS 취약점
+        
+        # Schedule 엔드포인트
+        {"url": target_url + "/api/schedule", "params": ["class_id", "student_id", "schedule_date"], "method": "GET"},
+        
+        # Progress 엔드포인트
+        {"url": target_url + "/api/progress", "params": ["student_id", "class_id", "schedule_id", "past_schedules"], "method": "GET"},
+        
+        # Attendance 엔드포인트
+        {"url": target_url + "/api/attendance", "params": ["class_id", "attendance_date"], "method": "GET"},
+        {"url": target_url + "/api/attendance/students", "params": ["class_id", "schedule_date"], "method": "GET"},
+        {"url": target_url + "/api/attendance/students-by-date", "params": ["schedule_date"], "method": "GET"},
+        {"url": target_url + "/api/attendance/student", "params": ["student_id"], "method": "GET"},
+        
+        # Homework 엔드포인트
+        {"url": target_url + "/api/homework", "params": ["student_id", "progress_id"], "method": "GET"},
+        
+        # Payment 엔드포인트
+        {"url": target_url + "/api/payments", "params": ["student_id"], "method": "GET"},
+        
+        # Class 엔드포인트
+        {"url": target_url + "/api/classes", "params": ["id", "name"], "method": "GET"},
+        
+        # User/Auth 엔드포인트
+        {"url": target_url + "/api/auth/register", "params": ["username", "email", "password", "name"], "method": "POST"},
+        {"url": target_url + "/api/auth/login", "params": ["username", "password"], "method": "POST"},
+        
+        # 일반 검색 엔드포인트
+        {"url": target_url + "/search", "params": ["q", "query", "keyword", "search"], "method": "GET"},
+        {"url": target_url + "/api/search", "params": ["q", "query", "keyword"], "method": "GET"},
     ]
     
     seen_urls = {ep["url"] for ep in endpoints}
@@ -135,7 +168,7 @@ def setup_session(session_cookie=None, no_session=False):
         print("[SUCCESS] 세션 쿠키 설정 완료")
     else:
         # 기본 세션 쿠키 (선택적)
-        flask_session_cookie = ".eJyrVspLzE1VslKKKU02SjWIKU0yTrGMKU0xNbVQ0lEqLU4tis9MUbIyhLChalMzUtKzlWoBRWQTSA.aTIq3w.SvLLMVKwMneYjzbhIBZNX7yKb5c"
+        flask_session_cookie = ".eJyrVspLzE1VslKKKU02SjWIKU0yTrGMKU0xNbVQ0lEqLU4tis9MUbIyhLChalMzUtKzlWoBRWQTSA.aTN14A.neugMYQIBIhg6S9imvofjocWly0"
         session_manager.session.cookies.set('session', flask_session_cookie, path='/')
         session_manager.logged_in = True
         session_manager.last_login_time = time.time()
