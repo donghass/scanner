@@ -154,25 +154,46 @@ def discover_endpoints(target_url, max_endpoints=20):
     return endpoints
 
 
-def setup_session(session_cookie=None, no_session=False):
-    """세션 설정"""
+def setup_session(session_cookie=None, no_session=False, target_url="http://192.168.100.85:8080", username="ehdgk", password="ehdgk"):
+    """세션 설정 - 자동 로그인 지원"""
     if no_session:
         return None
-    
     session_manager = SessionManager()
     
     if session_cookie:
+        # 수동으로 세션 쿠키 지정
         session_manager.session.cookies.set('session', session_cookie, path='/')
         session_manager.logged_in = True
         session_manager.last_login_time = time.time()
         print("[SUCCESS] 세션 쿠키 설정 완료")
-    else:
-        # 기본 세션 쿠키 (선택적)
-        flask_session_cookie = ".eJyrVspLzE1VslKKKU02SjWIKU0yTrGMKU0xNbVQ0lEqLU4tis9MUbIyhLChalMzUtKzlWoBRWQTSA.aTN14A.neugMYQIBIhg6S9imvofjocWly0"
-        session_manager.session.cookies.set('session', flask_session_cookie, path='/')
-        session_manager.logged_in = True
-        session_manager.last_login_time = time.time()
-        print("[INFO] 기본 세션 쿠키 사용")
+    elif target_url:
+        # 자동 로그인 시도
+        # 일반적인 로그인 엔드포인트 목록
+        login_urls = [
+            target_url + "/api/auth/login",
+            target_url + "/api/login",
+            target_url + "/login",
+            target_url + "/auth/login"
+        ]
+        
+        login_success = False
+        for login_url in login_urls:
+            try:
+                session_manager.login_url = login_url
+                session_manager.username = username
+                session_manager.password = password
+                session_manager.login()
+                
+                if session_manager.logged_in:
+                    login_success = True
+                    print(f"[SUCCESS] 자동 로그인 성공: {login_url}")
+                    # 세션 쿠키 추출
+                    session_cookie_value = session_manager.session.cookies.get('session', '')
+                    if session_cookie_value:
+                        print(f"[INFO] 세션 쿠키 자동 추출 완료")
+                    break
+            except Exception as e:
+                continue
     
     return session_manager
 
