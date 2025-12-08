@@ -37,3 +37,5 @@ XSS_PAYLOADS = _xss_payloads.get_all()
 XSS_QUICK_PAYLOADS = _xss_payloads.get_quick()
 
 
+
+

@@ -157,3 +157,5 @@ class XSSScanner:
         return self.vulnerabilities
 
 
+
+

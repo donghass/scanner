@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Security Scan Report</title>
+
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        h1 { color: #333; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 10px; }
+        th { background: #f0f0f0; }
+        .high { color: red; font-weight: bold; }
+        .critical { color: darkred; font-weight: bold; }
+    </style>
+</head>
+
+<body>
+<h1>Web Vulnerability Scan Report</h1>
+
+<table>
+    <tr>
+        <th>Type</th>
+        <th>Endpoint</th>
+        <th>Parameter</th>
+        <th>Payload</th>
+        <th>Severity</th>
+    </tr>
+
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/</td>
+        <td>search</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products</td>
+        <td>location</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products</td>
+        <td>search</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/280</td>
+        <td>id</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/280</td>
+        <td>q</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/280</td>
+        <td>search</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/280</td>
+        <td>keyword</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/280</td>
+        <td>name</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/307</td>
+        <td>id</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/307</td>
+        <td>q</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/307</td>
+        <td>search</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/307</td>
+        <td>keyword</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/307</td>
+        <td>name</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/370</td>
+        <td>id</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/370</td>
+        <td>q</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/370</td>
+        <td>search</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/370</td>
+        <td>keyword</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/370</td>
+        <td>name</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/507</td>
+        <td>id</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/507</td>
+        <td>q</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/507</td>
+        <td>search</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/507</td>
+        <td>keyword</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/507</td>
+        <td>name</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/141</td>
+        <td>id</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/141</td>
+        <td>q</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/141</td>
+        <td>search</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/141</td>
+        <td>keyword</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/141</td>
+        <td>name</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/407</td>
+        <td>id</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/407</td>
+        <td>q</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/407</td>
+        <td>search</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/407</td>
+        <td>keyword</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/407</td>
+        <td>name</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/508</td>
+        <td>id</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/508</td>
+        <td>q</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/508</td>
+        <td>search</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/508</td>
+        <td>keyword</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/508</td>
+        <td>name</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/509</td>
+        <td>id</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/509</td>
+        <td>q</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/509</td>
+        <td>search</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/509</td>
+        <td>keyword</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+    <tr>
+        <td>SQL Injection</td>
+        <td>http://192.168.100.85:80/products/509</td>
+        <td>name</td>
+        <td>' UNION SELECT NULL--</td>
+        <td class="critical">CRITICAL</td>
+    </tr>
+    
+</table>
+
+</body>
+</html>

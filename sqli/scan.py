@@ -70,7 +70,7 @@ def load_previous_endpoints(target_url, report_path="reports/report.json"):
     return endpoints
 
 
-def discover_endpoints(target_url, max_endpoints=20):
+def discover_endpoints(target_url, max_endpoints=50):
     """엔드포인트 자동 탐지"""
     print(f"\n[DISCOVERY] {target_url} 엔드포인트 자동 탐지 중...")
     
@@ -207,7 +207,7 @@ def main():
     parser.add_argument("--no-session", action="store_true", help="세션 쿠키 사용 안 함")
     parser.add_argument("--quick", action="store_true", default=True, help="빠른 모드 (기본값: True)")
     parser.add_argument("--full", action="store_true", help="전체 페이로드 모드")
-    parser.add_argument("--max-endpoints", type=int, default=20, help="최대 엔드포인트 수 (기본값: 20)")
+    parser.add_argument("--max-endpoints", type=int, default=50, help="최대 엔드포인트 수 (기본값: 20)")
     args = parser.parse_args()
     
     target_url = args.url.rstrip('/')

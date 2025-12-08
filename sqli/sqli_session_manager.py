@@ -5,10 +5,6 @@ import time
 
 
 class SessionManager:
-    """
-    로그인 → 세션 쿠키 추출 → 세션 유지 (SQL Injection 스캐너용)
-    """
-
     def __init__(self, login_url=None, username=None, password=None):
         self.login_url = login_url
         self.username = username
@@ -17,14 +13,29 @@ class SessionManager:
         self.session = requests.Session()
         self.logged_in = False
         self.last_login_time = None
+        self.login_attempts = 0
+        self.max_login_attempts = 3
+        self.login_failed_permanently = False  # 영구 실패 플래그 추가
 
     def login(self):
         """로그인 요청 후 세션 쿠키 저장"""
         if not self.login_url:
-            print("[INFO] 로그인 URL이 설정되지 않아 로그인 없이 진행합니다.")
+            return  # 경고 메시지 제거 (무한루프 방지)
+        
+        # 영구 실패 플래그가 설정되어 있으면 더 이상 시도하지 않음
+        if self.login_failed_permanently:
             return
 
-        print(f"[INFO] 로그인 시도 중: {self.login_url}")
+        # 최대 시도 횟수 초과 시 영구 실패로 표시
+        if self.login_attempts >= self.max_login_attempts:
+            if not self.login_failed_permanently:
+                print("[WARN] 로그인 시도 횟수 초과, 더 이상 시도하지 않습니다.")
+                self.login_failed_permanently = True
+                self.login_url = None  # login_url을 None으로 설정하여 무한루프 방지
+            return
+
+        self.login_attempts += 1
+        print(f"[INFO] 로그인 시도 중: {self.login_url} (시도 {self.login_attempts}/{self.max_login_attempts})")
 
         payload = {
             "username": self.username,
@@ -42,6 +53,8 @@ class SessionManager:
                         print("[SUCCESS] 로그인 성공, 세션 쿠키 저장됨.")
                         self.logged_in = True
                         self.last_login_time = time.time()
+                        self.login_attempts = 0
+                        self.login_failed_permanently = False  # 성공 시 플래그 리셋
                         return
                 except:
                     pass
@@ -51,6 +64,8 @@ class SessionManager:
                 print("[SUCCESS] 로그인 성공 (쿠키 확인), 세션 쿠키 저장됨.")
                 self.logged_in = True
                 self.last_login_time = time.time()
+                self.login_attempts = 0
+                self.login_failed_permanently = False  # 성공 시 플래그 리셋
                 return
 
             print(f"[ERROR] 로그인 실패 (status={response.status_code})")
@@ -64,6 +79,14 @@ class SessionManager:
         """
         세션이 없거나 오래되면 재로그인
         """
+        # 영구 실패 플래그가 설정되어 있으면 더 이상 시도하지 않음
+        if self.login_failed_permanently:
+            return
+        
+        # 최대 시도 횟수 초과 시 더 이상 시도하지 않음
+        if self.login_attempts >= self.max_login_attempts:
+            return
+        
         if not self.logged_in:
             self.login()
             return
@@ -84,4 +107,6 @@ class SessionManager:
         """
         self.ensure_session()
         return self.session
+
+
 

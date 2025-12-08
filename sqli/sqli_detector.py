@@ -58,3 +58,5 @@ class SQLiDetector:
             return result
         return None
 
+
+
